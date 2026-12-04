@@ -15,3 +15,5 @@ dist/
 
 # local Claude/preview config
 .claude/
+test-results/
+playwright-report/
