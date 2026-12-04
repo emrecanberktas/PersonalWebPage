@@ -1,0 +1,42 @@
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--zemin);
+  color: var(--metin);
+  font-family: var(--font-govde);
+  font-size: 100%;
+  line-height: var(--satir-govde);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body { margin: 0; font-size: var(--boy-0); }
+
+h1, h2, h3 {
+  font-family: var(--font-baslik);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+  margin: 0 0 var(--a-4);
+}
+h1 { font-size: var(--boy-4); }
+h2 { font-size: var(--boy-3); }
+h3 { font-size: var(--boy-2); font-weight: 600; }
+
+p { margin: 0 0 var(--a-4); }
+
+a { color: var(--ana); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { text-decoration-thickness: 2px; }
+}
+
+code, pre, kbd { font-family: var(--font-kod); font-size: 0.88em; }
+
+:focus-visible { outline: 2px solid var(--odak); outline-offset: 3px; border-radius: 2px; }
+
+.gorunmez {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

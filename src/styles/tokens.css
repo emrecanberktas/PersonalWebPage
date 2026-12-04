@@ -1,0 +1,69 @@
+/* Tasarım token'ları — tasarım dokümanı §8.2, §8.3, §8.6 */
+@import '@fontsource/grenze-gotisch/600.css';
+@import '@fontsource/grenze-gotisch/700.css';
+@import '@fontsource/alegreya/400.css';
+@import '@fontsource/alegreya/400-italic.css';
+@import '@fontsource/alegreya/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+:root {
+  /* el yazması pigmentleri (sabit değerler) */
+  --pigment-parsomen: #e8d6a8;
+  --pigment-murekkep: #2b1d14;
+  --pigment-lapis: #22408f;
+  --pigment-varak: #c9a43b;
+  --pigment-zencefre: #b8322a;
+  --pigment-bakir: #3f8f7a;
+
+  /* rol token'ları — açık tema */
+  color-scheme: light dark;
+  --zemin: #efe2bf;
+  --yuzey: #f6ecd2;
+  --metin: var(--pigment-murekkep);
+  --metin-soluk: #5a4636;
+  --ana: var(--pigment-lapis);
+  --ana-uzerinde: #f6ecd2;
+  --vurgu: var(--pigment-varak);
+  --isaret: var(--pigment-zencefre);
+  --cizgi: rgb(43 29 20 / 0.18);
+  --odak: var(--pigment-lapis);
+
+  /* tipografi */
+  --font-baslik: 'Grenze Gotisch', 'Times New Roman', serif;
+  --font-govde: 'Alegreya', Georgia, serif;
+  --font-kod: 'JetBrains Mono', ui-monospace, monospace;
+  --boy-0: 1.125rem;   /* 18px gövde */
+  --boy-1: 1.406rem;   /* ×1.25 */
+  --boy-2: 1.758rem;
+  --boy-3: 2.197rem;
+  --boy-4: 2.747rem;
+  --boy-kucuk: 0.9rem;
+  --satir-govde: 1.65;
+  --olcu: 68ch;        /* okuma satır uzunluğu */
+
+  /* aralık */
+  --a-1: 0.25rem; --a-2: 0.5rem; --a-3: 0.75rem; --a-4: 1rem;
+  --a-6: 1.5rem; --a-8: 2rem; --a-12: 3rem; --a-16: 4rem;
+  --yaricap: 4px;
+
+  /* hareket (animate kuralları) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sure-panel: 220ms;
+  --sure-soluk: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #1d1612;
+    --yuzey: #2a2019;
+    --metin: #eadcb6;
+    --metin-soluk: #bba98a;
+    --ana: #9fb4ee;
+    --ana-uzerinde: #14100c;
+    --vurgu: #d9b85a;
+    --isaret: #e57a68;
+    --cizgi: rgb(234 220 182 / 0.16);
+    --odak: #9fb4ee;
+  }
+}
