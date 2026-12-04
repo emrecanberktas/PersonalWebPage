@@ -1,18 +1,8 @@
 ---
-import '../styles/global.css';
+import Sayfa from '../layouts/Sayfa.astro';
+import DizinIcerik from '../components/DizinIcerik.astro';
+// Faz 3'te: dünya adası buraya eklenecek; bu dizin JS/WebGL yokken yedek olarak kalır.
 ---
-<!doctype html>
-<html lang="tr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kişisel site</title>
-  </head>
-  <body style="padding: 2rem; max-width: 70ch;">
-    <h1>Kütüphane Kulesi · Ğğ Şş İı Çç Öö Üü</h1>
-    <h3>Han, Demirhane, Kale — yeşil ağaçlı yığın</h3>
-    <p>Gövde metni Alegreya: Uzun okumada yormayan, kaligrafiden doğmuş bir serif. Türkçe karakterler: ığdır, şişe, çiçek, öğün, üzüm, İstanbul.</p>
-    <p><em>İtalik: ağaç gölgesinde okunan notlar.</em> <a href="#">Bağlantı örneği</a></p>
-    <p><code>const şehir = useHarita('İzmir');</code></p>
-  </body>
-</html>
+<Sayfa baslik="Ana sayfa">
+  <DizinIcerik koyLinki={false} />
+</Sayfa>

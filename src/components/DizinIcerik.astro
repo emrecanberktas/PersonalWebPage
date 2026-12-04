@@ -1,0 +1,23 @@
+---
+import { mekanlar, site } from '../data/site';
+interface Props { koyLinki?: boolean }
+const { koyLinki = true } = Astro.props;
+---
+<h1>{site.ad}</h1>
+<p class="giris">{site.aciklama} Köyde dolaşmak istemiyorsan her şey burada.</p>
+<ul class="dizin">
+  {mekanlar.map((m) => (
+    <li>
+      <a href={m.yol}>{m.kisa}</a>
+      <p>Köyde: {m.ad}</p>
+    </li>
+  ))}
+</ul>
+{koyLinki && <p><a href="/">Köye git</a></p>}
+
+<style>
+  .giris { font-size: var(--boy-1); max-width: 46ch; line-height: 1.45; }
+  .dizin { list-style: none; padding: 0; margin: var(--a-8) 0; display: grid; gap: var(--a-6); max-width: var(--olcu); }
+  .dizin a { font-family: var(--font-baslik); font-size: var(--boy-3); font-weight: 700; text-decoration: none; }
+  .dizin p { margin: 0; color: var(--metin-soluk); }
+</style>

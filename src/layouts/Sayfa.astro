@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro';
+import SiteBaslik from '../components/SiteBaslik.astro';
+import Iletisim from '../components/Iletisim.astro';
+import { mekanlar, type MekanAnahtari } from '../data/site';
+
+interface Props {
+  baslik: string;
+  aciklama?: string;
+  gorsel?: string;
+  tur?: 'website' | 'article';
+  mekan?: MekanAnahtari;
+}
+const { mekan, ...rest } = Astro.props;
+const yer = mekanlar.find((m) => m.anahtar === mekan);
+---
+<Base {...rest}>
+  <SiteBaslik aktif={mekan} />
+  <main id="icerik" class="sayfa">
+    {yer && <p class="yer"><a href={`/?donus=${yer.anahtar}`}>{yer.ad}</a></p>}
+    <slot />
+  </main>
+  <Iletisim />
+</Base>
+
+<style>
+  .sayfa { padding: var(--a-12) clamp(var(--a-4), 5vw, var(--a-12)) 0; max-width: 72rem; }
+  .yer { font-family: var(--font-baslik); font-size: var(--boy-1); margin-bottom: var(--a-2); }
+  .yer a { color: var(--ana); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .yer a:hover { text-decoration: underline; } }
+</style>

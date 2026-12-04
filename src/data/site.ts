@@ -12,10 +12,10 @@ export const site = {
 
 /** Dört mekân: dünyadaki yer ↔ düz sayfa eşleşmesi. Dünya da bunu kullanır. */
 export const mekanlar = [
-  { anahtar: 'yazilar', ad: 'Kütüphane Kulesi', ne: 'Yazdığım bloglar', yol: '/yazilar' },
-  { anahtar: 'okuma', ad: 'Han', ne: 'Okuduğum yazılar', yol: '/okuma' },
-  { anahtar: 'yetenekler', ad: 'Demirhane', ne: 'Yeteneklerim', yol: '/yetenekler' },
-  { anahtar: 'projeler', ad: 'Kale', ne: 'Projelerim', yol: '/projeler' },
+  { anahtar: 'yazilar', ad: 'Kütüphane Kulesi', ne: 'Yazdığım bloglar', kisa: 'Yazılar', yol: '/yazilar' },
+  { anahtar: 'okuma', ad: 'Han', ne: 'Okuduğum yazılar', kisa: 'Okuma notları', yol: '/okuma' },
+  { anahtar: 'yetenekler', ad: 'Demirhane', ne: 'Yeteneklerim', kisa: 'Yetenekler', yol: '/yetenekler' },
+  { anahtar: 'projeler', ad: 'Kale', ne: 'Projelerim', kisa: 'Projeler', yol: '/projeler' },
 ] as const;
 
 export type MekanAnahtari = (typeof mekanlar)[number]['anahtar'];

@@ -1,0 +1,15 @@
+---
+import Sayfa from '../../layouts/Sayfa.astro';
+import Liste from '../../components/Liste.astro';
+import { yazilar } from '../../lib/icerik';
+import { okumaSuresi } from '../../lib/format';
+
+const ogeler = (await yazilar()).map((y) => ({
+  href: `/yazilar/${y.id}`, baslik: y.data.baslik, ozet: y.data.ozet, tarih: y.data.tarih,
+  ek: `${okumaSuresi(y.body ?? '')} dk okuma`,
+}));
+---
+<Sayfa baslik="Yazılar" mekan="yazilar">
+  <h1>Yazdıklarım</h1>
+  <Liste ogeler={ogeler} bos="Henüz yayımlanmış yazı yok." />
+</Sayfa>

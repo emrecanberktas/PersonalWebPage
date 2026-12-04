@@ -1,0 +1,30 @@
+/* Uzun okuma metni: düz sayfalar ve dünyadaki okuma paneli ortak kullanır. */
+.metin { max-width: var(--olcu); font-size: var(--boy-0); line-height: var(--satir-govde); hyphens: auto; }
+.metin > * { margin: 0; }
+.metin > * + * { margin-top: var(--a-4); }
+.metin h2 { font-size: var(--boy-2); margin: var(--a-12) 0 var(--a-3); }
+.metin h3 { font-size: var(--boy-1); margin: var(--a-8) 0 var(--a-2); }
+.metin :where(ul, ol) { padding-left: 1.3em; }
+.metin li + li { margin-top: var(--a-1); }
+.metin blockquote { margin: 0; padding-left: var(--a-4); border-left: 3px solid var(--vurgu); font-style: italic; color: var(--metin-soluk); }
+.metin pre { padding: var(--a-4); border-radius: var(--yaricap); overflow-x: auto; line-height: 1.5; }
+.metin :not(pre) > code { background: var(--cizgi); padding: 0.05em 0.3em; border-radius: 3px; }
+.metin img { max-width: 100%; height: auto; border-radius: var(--yaricap); }
+.metin strong { font-weight: 600; }
+
+/* Baş harf: yazının ilk paragrafının ilk harfi. Sitenin tek süslü öğesi. */
+.metin.bas-harf > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-baslik);
+  font-weight: 700;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.06em 0.12em 0 0;
+  color: var(--ana);
+}
+
+/* Shiki çift tema */
+.astro-code, .astro-code span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
+@media (prefers-color-scheme: dark) {
+  .astro-code, .astro-code span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
+}

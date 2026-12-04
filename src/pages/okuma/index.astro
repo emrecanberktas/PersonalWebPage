@@ -1,0 +1,16 @@
+---
+import Sayfa from '../../layouts/Sayfa.astro';
+import Liste from '../../components/Liste.astro';
+import { okumalar } from '../../lib/icerik';
+
+const ogeler = (await okumalar()).map((o) => ({
+  href: `/okuma/${o.id}`, baslik: o.data.baslik, ozet: o.data.ozet, tarih: o.data.okumaTarihi, ek: o.data.yazar,
+}));
+---
+<Sayfa baslik="Okuma notları" mekan="okuma">
+  <h1>Okuduklarım</h1>
+  <p class="giris">Okuyup not aldığım yazılar ve dokümanlar. Her notta kaynağa bağlantı var.</p>
+  <Liste ogeler={ogeler} bos="Henüz okuma notu yok." />
+</Sayfa>
+
+<style>.giris { max-width: 46ch; color: var(--metin-soluk); }</style>

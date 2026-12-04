@@ -1,0 +1,13 @@
+---
+import Sayfa from '../../layouts/Sayfa.astro';
+import Liste from '../../components/Liste.astro';
+import { projeler } from '../../lib/icerik';
+
+const ogeler = (await projeler()).map((p) => ({
+  href: `/projeler/${p.id}`, baslik: p.data.baslik, ozet: p.data.ozet, tarih: p.data.tarih, ek: p.data.rol,
+}));
+---
+<Sayfa baslik="Projeler" mekan="projeler">
+  <h1>Projelerim</h1>
+  <Liste ogeler={ogeler} bos="Henüz proje eklenmedi." />
+</Sayfa>

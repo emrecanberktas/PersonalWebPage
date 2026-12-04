@@ -1,0 +1,55 @@
+---
+import { getEntry } from 'astro:content';
+import Sayfa from '../layouts/Sayfa.astro';
+import { yetenekler } from '../lib/icerik';
+
+const gruplar = await yetenekler();
+const projeAdi = async (id: string) => (await getEntry('projeler', id))?.data.baslik ?? id;
+const gruplarProjeli = await Promise.all(
+  gruplar.map(async (g) => ({
+    ...g,
+    ogeler: await Promise.all(
+      g.ogeler.map(async (y) => ({ ...y.data, projeler: await Promise.all(y.data.projeler.map(async (p) => ({ id: p.id, ad: await projeAdi(p.id) }))) }))
+    ),
+  }))
+);
+---
+<Sayfa baslik="Yetenekler" mekan="yetenekler">
+  <h1>Yeteneklerim</h1>
+  {gruplarProjeli.map((g) => (
+    <section class="grup" aria-labelledby={`k-${g.kategori}`}>
+      <h2 id={`k-${g.kategori}`}>{g.kategori}</h2>
+      <dl>
+        {g.ogeler.map((y) => (
+          <div class="y">
+            <dt>{y.ad}</dt>
+            <dd>
+              <span class="seviye" role="img" aria-label={`Seviye ${y.seviye} / 5`}>
+                {[1, 2, 3, 4, 5].map((i) => <i class={i <= y.seviye ? 'dolu' : ''} />)}
+              </span>
+              <span class="yil">{y.yil} yıl</span>
+              {y.not && <span class="not">{y.not}</span>}
+              {y.projeler.length > 0 && (
+                <span class="pr">{y.projeler.map((p, i) => <>{i > 0 && ', '}<a href={`/projeler/${p.id}`}>{p.ad}</a></>)}</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+</Sayfa>
+
+<style>
+  .grup { margin-top: var(--a-8); max-width: var(--olcu); }
+  .grup h2 { font-size: var(--boy-2); }
+  dl { margin: 0; }
+  .y { display: grid; grid-template-columns: minmax(10rem, 16rem) 1fr; gap: var(--a-1) var(--a-6); padding: var(--a-3) 0; border-top: 1px solid var(--cizgi); }
+  dt { font-weight: 600; }
+  dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--a-1) var(--a-4); color: var(--metin-soluk); }
+  .seviye { display: inline-flex; gap: 3px; }
+  .seviye i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--metin-soluk); }
+  .seviye i.dolu { background: var(--vurgu); border-color: var(--vurgu); }
+  .not { flex-basis: 100%; font-style: italic; }
+  @media (max-width: 560px) { .y { grid-template-columns: 1fr; } }
+</style>

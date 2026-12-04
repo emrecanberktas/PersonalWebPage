@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import Okuma from '../../layouts/Okuma.astro';
+import { yazilar } from '../../lib/icerik';
+import { okumaSuresi, tarihYaz } from '../../lib/format';
+
+export async function getStaticPaths() {
+  return (await yazilar()).map((yazi) => ({ params: { slug: yazi.id }, props: { yazi } }));
+}
+const { yazi } = Astro.props;
+const { Content } = await render(yazi);
+---
+<Okuma baslik={yazi.data.baslik} ozet={yazi.data.ozet} mekan="yazilar" basHarf gorsel={yazi.data.kapak?.src}>
+  <Fragment slot="kenar">
+    <p><time datetime={yazi.data.tarih.toISOString()}>{tarihYaz(yazi.data.tarih)}</time><br />{okumaSuresi(yazi.body ?? '')} dk okuma</p>
+    {yazi.data.etiketler.length > 0 && <p>{yazi.data.etiketler.join(', ')}</p>}
+  </Fragment>
+  <Content />
+</Okuma>

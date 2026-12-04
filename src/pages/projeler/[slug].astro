@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import Okuma from '../../layouts/Okuma.astro';
+import { projeler } from '../../lib/icerik';
+import { tarihYaz } from '../../lib/format';
+
+export async function getStaticPaths() {
+  return (await projeler()).map((proje) => ({ params: { slug: proje.id }, props: { proje } }));
+}
+const { proje } = Astro.props;
+const { Content } = await render(proje);
+const { canli, kod } = proje.data.baglantilar;
+---
+<Okuma baslik={proje.data.baslik} ozet={proje.data.ozet} mekan="projeler" gorsel={proje.data.kapak?.src}>
+  <Fragment slot="kenar">
+    <p>{proje.data.rol}<br /><time datetime={proje.data.tarih.toISOString()}>{tarihYaz(proje.data.tarih)}</time></p>
+    {proje.data.teknolojiler.length > 0 && <p>{proje.data.teknolojiler.join(', ')}</p>}
+    {(canli || kod) && (
+      <p>
+        {canli && <a href={canli} rel="noopener">Canlı sürüm</a>}
+        {canli && kod && <br />}
+        {kod && <a href={kod} rel="noopener">Kaynak kod</a>}
+      </p>
+    )}
+  </Fragment>
+  <Content />
+</Okuma>

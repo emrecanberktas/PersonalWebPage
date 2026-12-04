@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import Okuma from '../../layouts/Okuma.astro';
+import { okumalar } from '../../lib/icerik';
+import { tarihYaz } from '../../lib/format';
+
+export async function getStaticPaths() {
+  return (await okumalar()).map((not) => ({ params: { slug: not.id }, props: { not } }));
+}
+const { not } = Astro.props;
+const { Content } = await render(not);
+const alan = new URL(not.data.kaynak).hostname.replace(/^www\./, '');
+---
+<Okuma baslik={not.data.baslik} ozet={not.data.ozet} mekan="okuma">
+  <Fragment slot="kenar">
+    <p>{not.data.yazar}<br /><a href={not.data.kaynak} rel="noopener">Kaynağı oku ({alan})</a></p>
+    <p>Okuduğum tarih: <time datetime={not.data.okumaTarihi.toISOString()}>{tarihYaz(not.data.okumaTarihi)}</time></p>
+    {not.data.etiketler.length > 0 && <p>{not.data.etiketler.join(', ')}</p>}
+  </Fragment>
+  <Content />
+</Okuma>

@@ -1,0 +1,37 @@
+---
+import { mekanlar, site, type MekanAnahtari } from '../data/site';
+
+interface Props { aktif?: MekanAnahtari }
+const { aktif } = Astro.props;
+const donus = aktif ? `/?donus=${aktif}` : '/';
+---
+<header class="ust">
+  <a class="ad" href="/dizin">{site.ad}</a>
+  <nav aria-label="Bölümler">
+    <ul>
+      {mekanlar.map((m) => (
+        <li><a href={m.yol} aria-current={m.anahtar === aktif ? 'page' : undefined}>{m.kisa}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <a class="dunya" href={donus}>Dünyaya dön</a>
+</header>
+
+<style>
+  .ust {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--a-2) var(--a-6);
+    padding: var(--a-4) clamp(var(--a-4), 5vw, var(--a-12));
+    border-bottom: 1px solid var(--cizgi);
+  }
+  .ad { font-family: var(--font-baslik); font-weight: 700; font-size: var(--boy-2); color: var(--metin); text-decoration: none; }
+  nav ul { display: flex; flex-wrap: wrap; gap: var(--a-1) var(--a-4); list-style: none; margin: 0; padding: 0; }
+  nav a { color: var(--metin-soluk); text-decoration: none; }
+  nav a[aria-current='page'] { color: var(--metin); text-decoration: underline; text-decoration-color: var(--vurgu); text-decoration-thickness: 2px; }
+  @media (hover: hover) and (pointer: fine) { nav a:hover { color: var(--metin); } }
+  .dunya {
+    margin-left: auto; padding: var(--a-1) var(--a-3); border-radius: var(--yaricap);
+    background: var(--ana); color: var(--ana-uzerinde); text-decoration: none; font-weight: 600;
+    transition: background-color var(--sure-soluk) ease;
+  }
+  @media (max-width: 640px) { .dunya { margin-left: 0; } }
+</style>
