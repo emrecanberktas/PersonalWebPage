@@ -1,0 +1,14 @@
+# brainstorm mockups
+.superpowers/
+
+# raw asset packs (only optimized copies go into public/)
+_assets/
+
+# throwaway prototypes
+spike-*/
+
+node_modules/
+dist/
+.astro/
+.env
+.env.*
