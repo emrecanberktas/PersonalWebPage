@@ -1,0 +1,37 @@
+# Örnek veri — kendi yeteneklerinle değiştir. seviye: 1–5, yil: kaç yıldır kullanıyorsun.
+- id: react
+  ad: React
+  kategori: Frontend
+  seviye: 5
+  yil: 6
+  projeler: [kisisel-site]
+- id: typescript
+  ad: TypeScript
+  kategori: Frontend
+  seviye: 5
+  yil: 5
+  projeler: [kisisel-site, saha-paneli]
+- id: threejs
+  ad: Three.js / React Three Fiber
+  kategori: Frontend
+  seviye: 3
+  yil: 1
+  not: Bu sitenin dünyası bununla kuruldu.
+  projeler: [kisisel-site]
+- id: react-native
+  ad: React Native (Expo)
+  kategori: Mobil
+  seviye: 4
+  yil: 3
+- id: spring-boot
+  ad: Java / Spring Boot
+  kategori: Backend
+  seviye: 3
+  yil: 3
+  projeler: [saha-paneli]
+- id: astro
+  ad: Astro
+  kategori: Araçlar
+  seviye: 4
+  yil: 2
+  projeler: [kisisel-site]
