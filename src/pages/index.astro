@@ -1,8 +1,10 @@
 ---
 import Sayfa from '../layouts/Sayfa.astro';
 import DizinIcerik from '../components/DizinIcerik.astro';
-// Faz 3'te: dünya adası buraya eklenecek; bu dizin JS/WebGL yokken yedek olarak kalır.
+import World from '../world/World';
+// Dizin JS ya da WebGL yokken (ve dünya yüklenirken) yedek olarak görünür; dünya hazır olunca gizlenir.
 ---
 <Sayfa baslik="Ana sayfa">
   <DizinIcerik koyLinki={false} />
+  <World client:only="react" />
 </Sayfa>

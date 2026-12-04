@@ -1,0 +1,38 @@
+/* Dünya hazır olana kadar görünmez; statik dizin görünür kalır. */
+.dunya {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  visibility: hidden;
+}
+
+/* Hazır olunca sayfanın geri kalanı gizlenir (ekran okuyucudan da), yalnız dünya kalır. */
+html.dunya-hazir body {
+  visibility: hidden;
+  overflow: hidden;
+}
+html.dunya-hazir .dunya {
+  visibility: visible;
+}
+
+.dunya canvas {
+  touch-action: none;
+}
+
+.dunya-hud {
+  position: absolute;
+  top: var(--a-4);
+  left: var(--a-4);
+  display: flex;
+  gap: var(--a-2);
+}
+.dunya-hud a {
+  font-family: 'Grenze Gotisch', serif;
+  font-size: var(--boy-1);
+  color: var(--metin);
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  padding: var(--a-1) var(--a-3);
+  text-decoration: none;
+}

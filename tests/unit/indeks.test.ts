@@ -5,9 +5,9 @@ const tarih = new Date('2026-12-04T00:00:00Z');
 
 describe('dunyaIndeksi', () => {
   const indeks = dunyaIndeksi({
-    yazilar: [{ id: 'a', body: 'kelime '.repeat(450), data: { baslik: 'A', ozet: 'oz', tarih, etiketler: ['x'] } }],
+    yazilar: [{ id: 'a', body: 'kelime '.repeat(450), data: { baslik: 'A', ozet: 'oz', tarih } }],
     okuma: [{ id: 'o', data: { baslik: 'O', ozet: 'oz', yazar: 'Y', kaynak: 'https://ornek.dev/yazi', okumaTarihi: tarih } }],
-    projeler: [{ id: 'p', data: { baslik: 'P', ozet: 'oz', rol: 'R', tarih, teknolojiler: ['TS'] } }],
+    projeler: [{ id: 'p', data: { baslik: 'P', ozet: 'oz', rol: 'R', tarih } }],
     yetenekler: [{ kategori: 'Frontend', ogeler: [{ id: 'react', data: { ad: 'React', seviye: 5, yil: 6 } }] }],
   });
 
