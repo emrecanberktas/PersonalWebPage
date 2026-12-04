@@ -1,0 +1,32 @@
+{
+  "name": "kisisel-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "assets": "node scripts/build-assets.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.1",
+    "@astrojs/react": "7.1",
+    "@astrojs/sitemap": "3.7",
+    "astro": "7.4",
+    "react": "19.3",
+    "react-dom": "19.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.65",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "5.1"
+  }
+}

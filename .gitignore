@@ -12,3 +12,6 @@ dist/
 .astro/
 .env
 .env.*
+
+# local Claude/preview config
+.claude/
