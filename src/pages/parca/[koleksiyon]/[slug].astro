@@ -1,0 +1,26 @@
+---
+// Okuma paneli için yalnız gövde HTML'i (layout yok). Dünya bunu fetch edip panelde gösterir.
+import { render, type CollectionEntry } from 'astro:content';
+import { okumalar, projeler, yazilar } from '../../../lib/icerik';
+
+export const partial = true;
+
+type Oge = CollectionEntry<'yazilar'> | CollectionEntry<'okuma'> | CollectionEntry<'projeler'>;
+
+export async function getStaticPaths() {
+  const kaynaklar: [string, Oge[]][] = [
+    ['yazilar', await yazilar()],
+    ['okuma', await okumalar()],
+    ['projeler', await projeler()],
+  ];
+  return kaynaklar.flatMap(([koleksiyon, ogeler]) =>
+    ogeler.map((oge) => ({ params: { koleksiyon, slug: oge.id }, props: { oge, koleksiyon } })),
+  );
+}
+
+const { oge, koleksiyon } = Astro.props;
+const { Content } = await render(oge);
+---
+<div class:list={['metin', { 'bas-harf': koleksiyon === 'yazilar' }]}>
+  <Content />
+</div>

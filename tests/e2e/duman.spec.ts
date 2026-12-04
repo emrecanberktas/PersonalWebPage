@@ -26,3 +26,13 @@ test('yetenekler sayfası proje bağlantıları çalışıyor', async ({ page })
   await page.getByRole('link', { name: 'Saha paneli' }).first().click();
   await expect(page).toHaveURL(/\/projeler\/saha-paneli$/);
 });
+
+test('dünya indeksi ve okuma parçaları sunuluyor', async ({ request }) => {
+  const indeks = await (await request.get('/dunya-indeks.json')).json();
+  expect(indeks.yazilar.length).toBeGreaterThan(0);
+  const parca = await request.get(indeks.yazilar[0].parca);
+  expect(parca.status()).toBe(200);
+  const html = await parca.text();
+  expect(html).toContain('class="metin');
+  expect(html).not.toContain('<html');
+});
