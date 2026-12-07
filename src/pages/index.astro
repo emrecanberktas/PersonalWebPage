@@ -1,10 +1,82 @@
 ---
 import Sayfa from '../layouts/Sayfa.astro';
 import DizinIcerik from '../components/DizinIcerik.astro';
-import World from '../world/World';
-// Dizin JS ya da WebGL yokken (ve dünya yüklenirken) yedek olarak görünür; dünya hazır olunca gizlenir.
+import DunyaAdasi from '../world/DunyaAdasi';
+import { site } from '../data/site';
+// Dizin JS ya da WebGL yokken yedek olarak görünür; dünya hazır olunca gizlenir.
+// Yükleme ekranı yalnız dünya kurulabilecekse görünür (head'deki satır içi betik karar verir).
 ---
 <Sayfa baslik="Ana sayfa">
+  <script is:inline slot="head">
+    try {
+      if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('js-dunya');
+    } catch {}
+  </script>
+  <div class="yukleme">
+    <p class="yukleme-ad">{site.ad}</p>
+    <p class="yukleme-not">Köy kuruluyor</p>
+    <progress id="yukleme-ilerleme" max="100" aria-label="Köyün yüklenmesi"></progress>
+    <a href="/dizin">Sadece okumak istiyorum</a>
+  </div>
   <DizinIcerik koyLinki={false} />
-  <World client:only="react" />
+  <DunyaAdasi client:only="react" />
 </Sayfa>
+
+<style is:global>
+  .yukleme {
+    display: none;
+  }
+  html.js-dunya .yukleme {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--a-4);
+    padding: var(--a-6);
+    text-align: center;
+    background: var(--zemin);
+    /* Dünya hazır olunca 400 ms'de solar; sonra tıklamaları engellemesin diye gizlenir. */
+    transition: opacity 400ms var(--ease-out), visibility 0s linear 400ms;
+  }
+  html.dunya-hazir .yukleme,
+  html.dunya-yok .yukleme {
+    opacity: 0;
+    visibility: hidden;
+  }
+  html.dunya-yok .yukleme {
+    transition: none;
+  }
+  .yukleme p {
+    margin: 0;
+  }
+  .yukleme-ad {
+    font-family: var(--font-baslik);
+    font-size: var(--boy-4);
+    line-height: 1;
+  }
+  .yukleme-not {
+    color: var(--metin-soluk);
+  }
+  .yukleme progress {
+    width: min(16rem, 70vw);
+    height: 6px;
+    appearance: none;
+    border: 0;
+    border-radius: 3px;
+    background: var(--cizgi);
+    accent-color: var(--ana);
+    overflow: hidden;
+  }
+  .yukleme progress::-webkit-progress-bar {
+    background: var(--cizgi);
+  }
+  .yukleme progress::-webkit-progress-value {
+    background: var(--ana);
+    transition: width 200ms var(--ease-out);
+  }
+  .yukleme progress::-moz-progress-bar {
+    background: var(--ana);
+  }
+</style>

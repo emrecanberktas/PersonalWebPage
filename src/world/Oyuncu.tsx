@@ -55,9 +55,11 @@ interface Props {
   girdiKapali: RefObject<boolean>;
   /** Karakter bir mekânın kapısına yaklaşınca / uzaklaşınca. */
   onYakin: (anahtar: MekanAnahtari | null) => void;
+  /** Gölge haritası kenarı (piksel). Performans düşünce küçülür. */
+  golgeBoyu: number;
 }
 
-export function Oyuncu({ api, baslangic, girdiKapali, onYakin }: Props) {
+export function Oyuncu({ api, baslangic, girdiKapali, onYakin, golgeBoyu }: Props) {
   const { scene, animations } = useGLTF(KARAKTER_MODELI, false);
   const model = useMemo(() => {
     const m = clone(scene);
@@ -127,6 +129,14 @@ export function Oyuncu({ api, baslangic, girdiKapali, onYakin }: Props) {
       removeEventListener('blur', temizle);
     };
   }, []);
+
+  // Boyut değişince eski gölge haritasını at; three yeni boyutla yeniden kurar.
+  useEffect(() => {
+    const g = gunes.current.shadow;
+    g.mapSize.set(golgeBoyu, golgeBoyu);
+    g.map?.dispose();
+    g.map = null;
+  }, [golgeBoyu]);
 
   useEffect(() => {
     actions.Idle_A?.play();
@@ -215,7 +225,6 @@ export function Oyuncu({ api, baslangic, girdiKapali, onYakin }: Props) {
         ref={gunes}
         intensity={1.7}
         castShadow
-        shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-30}
         shadow-camera-right={30}
         shadow-camera-top={30}

@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+// Gövde yazısı ilk boyamada lazım; Türkçe harfler latin-ext'te. Önden yükle ki geç font değişimi olmasın.
+import govdeLatin from '@fontsource/alegreya/files/alegreya-latin-400-normal.woff2?url';
+import govdeLatinExt from '@fontsource/alegreya/files/alegreya-latin-ext-400-normal.woff2?url';
 
 interface Props {
   baslik?: string;
@@ -23,6 +26,9 @@ const ogGorsel = gorsel ? new URL(gorsel, Astro.site).href : undefined;
     <meta name="description" content={aciklama} />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={govdeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={govdeLatinExt} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#efe2bf" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1d1612" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={tur} />

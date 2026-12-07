@@ -161,3 +161,20 @@ Faz 0 → Faz 1 ve Faz 2 (birbirinden bağımsız) → Faz 3 (Faz 2'ye bağlı) 
 
 ## Kapsam dışı (v2)
 Rapier ile itilebilir objeler (tembel yükleme), özel binalar, ek karakter seçimi, çok dil.
+
+## Faz 5 ölçüm sonuçları (2026-12-07)
+Lighthouse 12, mobil profil (Moto G Power, Slow 4G simülasyonu, 4× CPU), `astro preview` üzerinden yerel üretim derlemesi.
+
+| Sayfa | Performans | Erişilebilirlik | En iyi uyg. | SEO | FCP | LCP | TBT |
+|---|---|---|---|---|---|---|---|
+| `/` (dünya) | 70–71 | 100 | 100 | 100 | 1,8 sn | 2,4 sn | 1,3–1,4 sn |
+| `/yazilar` | 98 | 100 | 96* | 100 | 1,8 sn | 1,8 sn | 0 |
+| `/yazilar/masa-basinda-threejs` | 98 | 100 | 96* | 100 | 2,0 sn | 2,0 sn | 0 |
+| `/yetenekler` | 98 | 100 | 96* | 100 | 1,9 sn | 1,9 sn | 0 |
+
+\* Düz sayfalardaki 96, eksik `favicon.ico` (404) yüzündendi; `favicon.svg` eklendi, `/` ölçümünde en iyi uygulamalar 100'e çıktı.
+
+- **Hedefler:** `/` ilk anlamlı kare ≤ ~3 sn tuttu (FCP 1,8 sn). Düz sayfalar her kategoride ≥ 90.
+- **Yapılan:** Dünya paketi (~270 KB gz) ilk kare boyandıktan sonra dinamik import ile yükleniyor (`DunyaAdasi.tsx`). Önce ilk boyamadan önce çalışıyordu; simülasyon bu işi boyamanın önüne koyup LCP'yi 7,6 sn gösteriyordu, performans 41'di. Gövde fontu (Alegreya 400, latin + latin-ext) önden yükleniyor.
+- **Kalan:** `/` için TBT ~1,4 sn: three.js kurulumu, shader derleme ve model çözme. Sonraki adım gerekirse: sahne kurulumunu parçalara bölmek (önce karolar, sonra süsler) ve `gl.compile` ile shader'ları yükleme ekranı sırasında ısıtmak. Dünya sayfası için 70 bir 3B site için makul kabul edildi.
+- Kaynak haritaları (source map) üretilmiyor; Lighthouse'un "en iyi uygulamalar" uyarısı bunu söylüyor, puanı düşürmüyor.

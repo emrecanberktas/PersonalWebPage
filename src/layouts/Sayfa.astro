@@ -15,6 +15,7 @@ const { mekan, ...rest } = Astro.props;
 const yer = mekanlar.find((m) => m.anahtar === mekan);
 ---
 <Base {...rest}>
+  <slot name="head" slot="head" />
   <SiteBaslik aktif={mekan} />
   <main id="icerik" class="sayfa">
     {yer && <p class="yer"><a href={`/?donus=${yer.anahtar}`}>{yer.ad}</a></p>}

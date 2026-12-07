@@ -21,7 +21,7 @@ test('dünya hazır olunca statik dizin gizlenir, Dizin linki kalır', async ({ 
 });
 
 test('çizim çağrısı bütçe içinde (< 150)', async ({ page }) => {
-  await expect.poll(() => page.evaluate(() => window.__dunya.cizim())).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.__dunya.cizim()), { timeout: 30_000 }).toBeGreaterThan(0);
   const n = await page.evaluate(() => window.__dunya.cizim());
   console.log('çizim çağrısı:', n);
   expect(n).toBeLessThan(150);

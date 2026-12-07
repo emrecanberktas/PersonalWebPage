@@ -1,3 +1,4 @@
+import { PerformanceMonitor, useProgress } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { mekanlar, type MekanAnahtari } from '../data/site';
@@ -35,8 +36,8 @@ const depo = () => {
 function baslangicKarosu(): Hex {
   const donus = new URLSearchParams(location.search).get('donus');
   const yer = mekanYerleri.find((m) => m.anahtar === donus);
-  if (donus) history.replaceState(null, '', location.pathname);
-  return yer?.kapi ?? BASLANGIC;
+  return yer?.kapi ?? BASLANGIC; // saf: React ilk render'ı atıp yeniden çalıştırabilir
+
 }
 
 /** Dünya çökerse sessizce kaldır; statik dizin geri görünür. */
@@ -48,6 +49,7 @@ class HataSiniri extends Component<{ children: ReactNode }, { hata: boolean }> {
   componentDidCatch(e: unknown) {
     console.error('Dünya yüklenemedi, dizin gösteriliyor.', e);
     document.documentElement.classList.remove('dunya-hazir');
+    document.documentElement.classList.add('dunya-yok'); // yükleme ekranı kalkar
   }
   render() {
     return this.state.hata ? null : this.props.children;
@@ -58,6 +60,8 @@ function Hazir() {
   // Suspense çözülünce (modeller yüklendi) statik dizini gizle, panel verisini önden indir.
   useEffect(() => {
     document.documentElement.classList.add('dunya-hazir');
+    // Yükleme ekranı 400 ms solarken odak ve tıklama almasın.
+    document.querySelector('.yukleme')?.setAttribute('inert', '');
     indeksAl().catch(() => {});
     return () => document.documentElement.classList.remove('dunya-hazir');
   }, []);
@@ -67,6 +71,7 @@ function Hazir() {
 interface SahneProps {
   oyuncu: RefObject<OyuncuApi | null>;
   baslangic: Hex;
+  golgeBoyu: number;
   girdiKapali: RefObject<boolean>;
   setYakin: (a: MekanAnahtari | null) => void;
   kapidanAc: (a: MekanAnahtari) => void;
@@ -93,7 +98,7 @@ function Sahne(p: SahneProps) {
       <fog attach="fog" args={[GOK, 45, 110]} />
       <hemisphereLight args={['#ffffff', '#8a8a8a', 1.1]} />
       <Koy onZemin={(e) => oyuncu.current?.git(e.point.x, e.point.z)} onBina={p.kapidanAc} />
-      <Oyuncu api={oyuncu} baslangic={p.baslangic} girdiKapali={p.girdiKapali} onYakin={p.setYakin} />
+      <Oyuncu api={oyuncu} baslangic={p.baslangic} girdiKapali={p.girdiKapali} onYakin={p.setYakin} golgeBoyu={p.golgeBoyu} />
       <EtiketKonumlari />
       <Sancak tamam={p.tamam} tetik={p.odul} odakla={odakla} onBitti={p.onOdulBitti} />
       <Hazir />
@@ -104,6 +109,9 @@ function Sahne(p: SahneProps) {
 export default function World() {
   const [destek] = useState(webglVar);
   const [baslangic] = useState(baslangicKarosu);
+  useEffect(() => {
+    if (location.search.includes('donus=')) history.replaceState(null, '', location.pathname);
+  }, []);
   const oyuncu = useRef<OyuncuApi>(null);
   const girdiKapali = useRef(false);
   const [yakin, setYakin] = useState<MekanAnahtari | null>(null);
@@ -111,7 +119,18 @@ export default function World() {
   const [kesif, setKesif] = useState(() => oku(depo()));
   const [odul, setOdul] = useState(0);
   const odulBekliyor = useRef(false);
+  const [dusuk, setDusuk] = useState(false);
   girdiKapali.current = panel !== null;
+
+  // Yükleme ekranı index.astro'da (JS gelmeden görünsün diye); ilerlemeyi ona yaz.
+  const { progress } = useProgress();
+  useEffect(() => {
+    const el = document.getElementById('yukleme-ilerleme') as HTMLProgressElement | null;
+    if (el) el.value = progress;
+  }, [progress]);
+  useEffect(() => {
+    if (!destek) document.documentElement.classList.add('dunya-yok');
+  }, [destek]);
 
   const acMekan = useCallback((anahtar: MekanAnahtari, klavye: boolean) => {
     const { kesfedilen, yeniTamamlandi } = isaretle(depo(), anahtar);
@@ -157,6 +176,7 @@ export default function World() {
 
   if (!destek) return null;
   const mobil = matchMedia('(pointer: coarse)').matches;
+  const golgeBoyu = dusuk ? 512 : mobil ? 1024 : 2048;
   return (
     <HataSiniri>
       <div className="dunya-kok">
@@ -166,14 +186,18 @@ export default function World() {
         <Canvas
           shadows
           flat
-          dpr={mobil ? [1, 1.5] : [1, 2]}
+          dpr={dusuk ? 1 : mobil ? [1, 1.5] : [1, 2]}
           camera={{ fov: 40, near: 0.5, far: 200 }}
+          role="img"
           aria-label="Köy: karakteri WASD, ok tuşları ya da tıklayarak yürüt; mekânlara Harita'dan da gidebilirsin"
         >
+          {/* Kare hızı düşerse çözünürlüğü ve gölgeyi indir; geri yükseltmez (gidip gelmesin). */}
+          <PerformanceMonitor onDecline={() => setDusuk(true)} />
           <Suspense fallback={null}>
             <Sahne
               oyuncu={oyuncu}
               baslangic={baslangic}
+              golgeBoyu={golgeBoyu}
               girdiKapali={girdiKapali}
               setYakin={setYakin}
               kapidanAc={kapidanAc}
