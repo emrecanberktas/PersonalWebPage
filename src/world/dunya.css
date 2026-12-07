@@ -1,5 +1,5 @@
 /* Dünya hazır olana kadar görünmez; statik dizin görünür kalır. */
-.dunya {
+.dunya-kok {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -11,28 +11,357 @@ html.dunya-hazir body {
   visibility: hidden;
   overflow: hidden;
 }
-html.dunya-hazir .dunya {
+html.dunya-hazir .dunya-kok {
   visibility: visible;
 }
 
-.dunya canvas {
+.dunya-kok canvas {
   touch-action: none;
+}
+
+/* Parşömen çip: HUD düğmeleri, etiketler ve harita aynı yüzeyi paylaşır. */
+.dunya-hud a,
+.dunya-hud button,
+.etiket {
+  font-family: var(--font-baslik);
+  font-size: var(--boy-1);
+  line-height: 1.1;
+  color: var(--metin);
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--yaricap);
+  padding: var(--a-1) var(--a-3);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 0 var(--cizgi);
 }
 
 .dunya-hud {
   position: absolute;
+  z-index: 1; /* tuvalin ve etiketlerin üstünde */
   top: var(--a-4);
   left: var(--a-4);
   display: flex;
-  gap: var(--a-2);
+  align-items: center;
+  gap: var(--a-3);
+  margin: 0;
 }
-.dunya-hud a {
-  font-family: 'Grenze Gotisch', serif;
-  font-size: var(--boy-1);
+.dunya-hud-sag {
+  left: auto;
+  right: var(--a-4);
+}
+
+/* Keşif sayacı: dört nokta, keşfedilen varak rengi. */
+.sayac {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 7px var(--a-2);
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 999px;
+}
+.sayac > span[aria-hidden] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--metin-soluk);
+  transition: background-color var(--sure-soluk) var(--ease-out), border-color var(--sure-soluk) var(--ease-out);
+}
+.sayac > span[data-kesfedildi] {
+  background: var(--pigment-varak);
+  border-color: var(--pigment-varak);
+}
+
+/* Harita: Harita düğmesinin altında açılan menü. */
+.harita {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--a-4) + 2.75rem);
+  right: var(--a-4);
+  margin: 0;
+  padding: var(--a-3);
+  min-width: 15rem;
   color: var(--metin);
   background: var(--yuzey);
   border: 1px solid var(--cizgi);
-  border-radius: 6px;
+  border-radius: var(--yaricap);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  transform-origin: top right;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.harita:not(:popover-open) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+@starting-style {
+  .harita:popover-open {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.harita-bas {
+  margin: 0 0 var(--a-2);
+  color: var(--metin-soluk);
+  font-size: var(--boy-kucuk);
+}
+.harita ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.harita li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--yaricap);
+  padding: var(--a-2);
+  cursor: pointer;
+}
+.harita li button > span:first-child {
+  font-family: var(--font-baslik);
+  font-size: var(--boy-1);
+}
+.harita-ne {
+  display: block;
+  color: var(--metin-soluk);
+  font-size: var(--boy-kucuk);
+}
+
+/* Etiket katmanı: tuvalin üstünde; konumu her karede EtiketKonumlari yazar. */
+.etiketler {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip; /* hidden değil: odak/tıklama katmanı kaydırıp tüm etiketleri kaydırıyordu */
+  pointer-events: none;
+}
+.etiket-yeri {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding-bottom: var(--a-2);
+}
+
+/* Mekân etiketi: kapıya yaklaşınca ya da klavyeyle odaklanınca görünür. */
+.etiket {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sure-soluk) var(--ease-out);
+}
+.etiket[data-yakin],
+.etiket:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.etiket-ad {
+  font-size: var(--boy-2);
+}
+.etiket-ne {
+  font-family: var(--font-govde);
+  font-size: var(--boy-kucuk);
+  color: var(--metin-soluk);
+}
+.etiket-ipucu {
+  display: none;
+  font-family: var(--font-govde);
+  font-size: var(--boy-kucuk);
+  color: var(--metin-soluk);
+}
+@media (hover: hover) and (pointer: fine) {
+  .etiket-ipucu {
+    display: block;
+  }
+  .dunya-hud a:hover,
+  .dunya-hud button:hover,
+  .etiket:hover {
+    border-color: var(--ana);
+  }
+  .harita li button:hover {
+    background: color-mix(in srgb, var(--ana) 10%, transparent);
+  }
+}
+.etiket kbd {
+  border: 1px solid var(--cizgi);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* Mekân paneli. Açılış 220 ms opaklık + ölçek; klavyeyle açılınca animasyonsuz. */
+.panel {
+  width: min(44rem, calc(100vw - 2 * var(--a-4)));
+  max-height: min(85vh, 60rem);
+  padding: 0;
+  color: var(--metin);
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--yaricap);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition:
+    opacity var(--sure-panel) var(--ease-out),
+    transform var(--sure-panel) var(--ease-out),
+    overlay var(--sure-panel) allow-discrete,
+    display var(--sure-panel) allow-discrete;
+}
+.panel:not([open]) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+@starting-style {
+  .panel[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.panel::backdrop {
+  background: rgb(43 29 20 / 0.35);
+}
+.panel[data-animasyonsuz] {
+  transition: none;
+}
+
+.panel-govde {
+  padding: var(--a-6);
+}
+.panel-bas {
+  margin-bottom: var(--a-6);
+  padding-right: 5rem; /* sağ üstteki Kapat düğmesine yer */
+}
+.panel-bas h2 {
+  margin-bottom: var(--a-2);
+}
+.panel-bas h2:focus {
+  outline: none;
+}
+.panel-bas p {
+  margin: 0;
+  color: var(--metin-soluk);
+}
+.panel-kapat,
+.panel-geri {
+  font: inherit;
+  font-size: var(--boy-kucuk);
+  color: var(--ana);
+  background: none;
+  border: 1px solid var(--cizgi);
+  border-radius: var(--yaricap);
   padding: var(--a-1) var(--a-3);
-  text-decoration: none;
+  cursor: pointer;
+}
+.panel-kapat {
+  position: absolute;
+  top: var(--a-4);
+  right: var(--a-4);
+}
+.panel-geri {
+  margin-bottom: var(--a-4);
+}
+.panel-not {
+  color: var(--metin-soluk);
+}
+
+.panel-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panel-liste li + li {
+  border-top: 1px solid var(--cizgi);
+}
+.panel-oge {
+  display: grid;
+  gap: var(--a-1);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: var(--a-4) 0;
+  cursor: pointer;
+}
+.panel-oge-baslik {
+  font-family: var(--font-baslik);
+  font-size: var(--boy-2);
+  color: var(--ana);
+}
+.panel-oge-ek {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-soluk);
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel-oge:hover .panel-oge-baslik {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+}
+
+.panel-grup + .panel-grup {
+  margin-top: var(--a-6);
+}
+.panel-yetenek {
+  margin: 0;
+}
+.panel-yetenek > div {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: var(--a-3);
+  padding: var(--a-2) 0;
+  border-top: 1px solid var(--cizgi);
+}
+.panel-yetenek dt {
+  font-weight: 600;
+}
+.panel-yetenek dd {
+  margin: 0;
+  color: var(--metin-soluk);
+}
+.pipler {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: var(--a-2);
+  vertical-align: middle;
+}
+.pipler > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--ana);
+}
+.pipler > span[data-dolu] {
+  background: var(--ana);
+}
+
+.panel-iletisim {
+  margin: 0;
+  padding-left: var(--a-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Konum/ölçek hareketi yok; yalnız solma. */
+  .panel:not([open]),
+  .harita:not(:popover-open) {
+    transform: none;
+  }
+  @starting-style {
+    .panel[open],
+    .harita:popover-open {
+      transform: none;
+    }
+  }
 }

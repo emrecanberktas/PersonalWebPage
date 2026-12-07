@@ -2,11 +2,12 @@ import { useGLTF } from '@react-three/drei';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { Euler, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from 'three';
-import { binalar, karolar, susler, type Yerlesim } from './data/harita';
+import type { MekanAnahtari } from '../data/site';
+import { binalar, karolar, mekanYerleri, susler, type Yerlesim } from './data/harita';
 import { dunyaya } from './logic/hex';
 
 export const DUNYA_MODELI = '/models/world.glb';
-const OLCEK = 2; // oyuncak oranı: dünya ×2, karakter ×1
+export const OLCEK = 2; // oyuncak oranı: dünya ×2, karakter ×1
 
 function matris(y: Yerlesim) {
   const { x, z } = dunyaya(y);
@@ -22,7 +23,10 @@ function matris(y: Yerlesim) {
  * Köyün tamamı: her model için, içindeki her mesh bir InstancedMesh.
  * Böylece çizim çağrısı yerleşim sayısından değil farklı mesh sayısından gelir (~35).
  */
-export function Koy({ onZemin }: { onZemin: (e: ThreeEvent<MouseEvent>) => void }) {
+export function Koy({ onZemin, onBina }: {
+  onZemin: (e: ThreeEvent<MouseEvent>) => void;
+  onBina: (anahtar: MekanAnahtari) => void;
+}) {
   const { scene } = useGLTF(DUNYA_MODELI, false);
 
   const parcalar = useMemo(() => {
@@ -36,7 +40,7 @@ export function Koy({ onZemin }: { onZemin: (e: ThreeEvent<MouseEvent>) => void 
         gruplar.set(y.model, g);
       }
     }
-    const sonuc: InstancedMesh[] = [];
+    const sonuc: { im: InstancedMesh; mekan?: MekanAnahtari }[] = [];
     for (const [model, { yerler, karo }] of gruplar) {
       const kok = kokler.get(model);
       if (!kok) {
@@ -52,7 +56,7 @@ export function Koy({ onZemin }: { onZemin: (e: ThreeEvent<MouseEvent>) => void 
         im.receiveShadow = true;
         im.castShadow = !karo;
         im.name = model;
-        sonuc.push(im);
+        sonuc.push({ im, mekan: mekanYerleri.find((m) => m.model === model)?.anahtar });
       });
     }
     return sonuc;
@@ -60,7 +64,15 @@ export function Koy({ onZemin }: { onZemin: (e: ThreeEvent<MouseEvent>) => void 
 
   return (
     <>
-      {parcalar.map((p) => <primitive key={p.uuid} object={p} />)}
+      {parcalar.map(({ im, mekan }) => (
+        <primitive
+          key={im.uuid}
+          object={im}
+          onClick={mekan && ((e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onBina(mekan); })}
+          onPointerOver={mekan && (() => (document.body.style.cursor = 'pointer'))}
+          onPointerOut={mekan && (() => (document.body.style.cursor = ''))}
+        />
+      ))}
       {/* Tıklanan yer: karoların üst yüzü y=0'da. Görünmez ama ışın çarpar. */}
       <mesh rotation-x={-Math.PI / 2} onClick={onZemin}>
         <planeGeometry args={[200, 200]} />

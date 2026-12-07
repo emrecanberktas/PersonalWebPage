@@ -24,7 +24,7 @@
 }
 
 /* Shiki çift tema */
-.astro-code, .astro-code span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
+/* Açık tema renkleri Shiki'nin satır içi stilinde. Koyu temada o satır içi stili ezmek için !important şart. */
 @media (prefers-color-scheme: dark) {
-  .astro-code, .astro-code span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
+  .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
 }

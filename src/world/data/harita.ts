@@ -107,7 +107,7 @@ const kiyi: Yerlesim[] = [];
     if (mesafe(k, MERKEZ) !== ADA || yollar.has(anahtar(k))) continue;
     if (engelliSus.some((s) => s.q === k.q && s.r === k.r)) continue;
     // ponytail: sözde rastgele; deterministik, her derlemede aynı köy.
-    kiyi.push({ model: modeller[(k.q * 7 + k.r * 13 + 60) % modeller.length], q: k.q, r: k.r, yon: i++ % 6 });
+    kiyi.push({ model: modeller[(((k.q * 7 + k.r * 13) % modeller.length) + modeller.length) % modeller.length], q: k.q, r: k.r, yon: i++ % 6 });
   }
 }
 

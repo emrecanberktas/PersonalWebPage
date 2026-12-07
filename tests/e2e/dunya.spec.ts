@@ -41,7 +41,7 @@ test('hedef karoya A* ile yürür, engelin içine girmez', async ({ page }) => {
 
 test('yere tıklayınca karakter yürür', async ({ page }) => {
   const once = await page.evaluate(() => window.__dunya.hex());
-  const kutu = (await page.locator('.dunya canvas').boundingBox())!;
+  const kutu = (await page.locator('.dunya-kok canvas').boundingBox())!;
   await page.mouse.click(kutu.x + kutu.width * 0.3, kutu.y + kutu.height * 0.75);
   await expect.poll(() => page.evaluate(() => window.__dunya.hex()), { timeout: 15_000 }).not.toEqual(once);
 });
@@ -49,7 +49,7 @@ test('yere tıklayınca karakter yürür', async ({ page }) => {
 test('klavye ile yürür', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mobilde klavye yok');
   const once = await page.evaluate(() => window.__dunya.hex());
-  await page.locator('.dunya canvas').focus();
+  await page.locator('.dunya-kok canvas').focus();
   // Headless'ta kare hızı düşük (dt 0,1'de kırpılıyor); tuşu karakter karo değiştirene dek basılı tut.
   await page.keyboard.down('ArrowRight');
   await expect.poll(() => page.evaluate(() => window.__dunya.hex()), { timeout: 15_000 }).not.toEqual(once);

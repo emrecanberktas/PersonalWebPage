@@ -1,10 +1,11 @@
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref, type RefObject } from 'react';
 import { DirectionalLight, Group } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { BASLANGIC, yuruyebilir } from './data/harita';
-import { dunyaya, hexe, type Hex } from './logic/hex';
+import { mekanYerleri, yuruyebilir } from './data/harita';
+import type { MekanAnahtari } from '../data/site';
+import { dunyaya, hexe, mesafe, type Hex } from './logic/hex';
 import { enYakinYuruyebilir, yolBul } from './logic/yol';
 
 export const KARAKTER_MODELI = '/models/character.glb';
@@ -31,14 +32,32 @@ const TUSLAR: Record<string, [number, number]> = {
 };
 
 export interface OyuncuApi {
-  /** Tıklanan dünya noktasına A* ile yürü. */
+  /** Tıklanan dünya noktasına A* ile yürü; yol uzunluğunu döner (0: yol yok). */
   git: (x: number, z: number) => number;
+  /** Mekânın kapısına yürü, varınca `varinca`yı çağır (zaten oradaysa hemen). */
+  kapiyaGit: (anahtar: MekanAnahtari, varinca: () => void) => void;
+  /** Kapıya ışınla (harita). Kamera kısa geçişle gelir; azaltılmış harekette keser. */
+  isinla: (anahtar: MekanAnahtari) => void;
+  /** Kamerayı bir süre başka bir noktaya çevir (ödül). */
+  odakla: (x: number, z: number, saniye: number) => void;
   hex: () => Hex;
 }
 
+const azHareket = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mekanYeri = (a: MekanAnahtari) => mekanYerleri.find((m) => m.anahtar === a)!;
+
 type Durum = 'Idle_A' | 'Walking_A' | 'Running_A';
 
-export function Oyuncu({ api }: { api: Ref<OyuncuApi> }) {
+interface Props {
+  api: Ref<OyuncuApi>;
+  baslangic: Hex;
+  /** Panel açıkken true: oyun girdisi durur. */
+  girdiKapali: RefObject<boolean>;
+  /** Karakter bir mekânın kapısına yaklaşınca / uzaklaşınca. */
+  onYakin: (anahtar: MekanAnahtari | null) => void;
+}
+
+export function Oyuncu({ api, baslangic, girdiKapali, onYakin }: Props) {
   const { scene, animations } = useGLTF(KARAKTER_MODELI, false);
   const model = useMemo(() => {
     const m = clone(scene);
@@ -50,16 +69,43 @@ export function Oyuncu({ api }: { api: Ref<OyuncuApi> }) {
   const { actions } = useAnimations(animations, kok);
   const camera = useThree((s) => s.camera);
 
-  const basla = dunyaya(BASLANGIC);
-  const durum = useRef({ x: basla.x, z: basla.z, aci: Math.PI, yol: [] as Hex[], anim: 'Idle_A' as Durum });
+  const basla = dunyaya(baslangic);
+  const durum = useRef({
+    x: basla.x, z: basla.z, aci: Math.PI, yol: [] as Hex[], anim: 'Idle_A' as Durum,
+    varinca: null as (() => void) | null,
+    yakin: null as MekanAnahtari | null,
+    odak: null as { x: number; z: number; kalan: number } | null,
+    kameraKes: false,
+  });
   const basili = useRef(new Set<string>());
+  const yakinBildir = useRef(onYakin);
+  yakinBildir.current = onYakin;
 
   useImperativeHandle(api, () => ({
     git(x, z) {
       const d = durum.current;
       const hedef = enYakinYuruyebilir(hexe(x, z), yuruyebilir);
+      d.varinca = null;
       d.yol = (hedef && yolBul(hexe(d.x, d.z), hedef, yuruyebilir)) || [];
       return d.yol.length;
+    },
+    kapiyaGit(anahtar, varinca) {
+      const d = durum.current;
+      const yol = yolBul(hexe(d.x, d.z), mekanYeri(anahtar).kapi, yuruyebilir);
+      if (!yol) return;
+      if (!yol.length) { d.yol = []; d.varinca = null; varinca(); return; }
+      d.yol = yol;
+      d.varinca = varinca;
+    },
+    isinla(anahtar) {
+      const d = durum.current, m = mekanYeri(anahtar);
+      const k = dunyaya(m.kapi), b = dunyaya(m.karo);
+      Object.assign(d, { x: k.x, z: k.z, yol: [], varinca: null, aci: Math.atan2(b.x - k.x, b.z - k.z), kameraKes: azHareket() });
+    },
+    odakla(x, z, saniye) {
+      const d = durum.current;
+      d.odak = { x, z, kalan: saniye };
+      d.kameraKes = azHareket();
     },
     hex: () => hexe(durum.current.x, durum.current.z),
   }));
@@ -97,6 +143,7 @@ export function Oyuncu({ api }: { api: Ref<OyuncuApi> }) {
     const dt = Math.min(ham, 0.1);
     const d = durum.current;
     const tus = basili.current;
+    if (girdiKapali.current) { tus.clear(); d.yol = []; d.varinca = null; }
 
     let gx = 0, gz = 0;
     for (const k of tus) {
@@ -121,7 +168,10 @@ export function Oyuncu({ api }: { api: Ref<OyuncuApi> }) {
       hiz = d.yol.length >= 4 ? KOSU : YURUYUS;
       const h = dunyaya(d.yol[0]);
       const dx = h.x - d.x, dz = h.z - d.z, mes = Math.hypot(dx, dz);
-      if (mes <= hiz * dt) { d.x = h.x; d.z = h.z; d.yol.shift(); }
+      if (mes <= hiz * dt) {
+        d.x = h.x; d.z = h.z; d.yol.shift();
+        if (!d.yol.length && d.varinca) { const f = d.varinca; d.varinca = null; f(); }
+      }
       else { d.x += (dx / mes) * hiz * dt; d.z += (dz / mes) * hiz * dt; }
       if (mes > 0.01) d.aci = yumusakAci(d.aci, Math.atan2(dx, dz), dt);
     }
@@ -136,11 +186,18 @@ export function Oyuncu({ api }: { api: Ref<OyuncuApi> }) {
     kok.current.position.set(d.x, 0, d.z);
     kok.current.rotation.y = d.aci;
 
-    // Kare hızından bağımsız yumuşak takip.
-    const k = 1 - Math.exp(-dt * 5);
-    camera.position.x += (d.x + KAMERA_OFSET.x - camera.position.x) * k;
-    camera.position.y += (KAMERA_OFSET.y - camera.position.y) * k;
-    camera.position.z += (d.z + KAMERA_OFSET.z - camera.position.z) * k;
+    const h = hexe(d.x, d.z);
+    const yakin = mekanYerleri.find((m) => mesafe(h, m.kapi) <= 1)?.anahtar ?? null;
+    if (yakin !== d.yakin) { d.yakin = yakin; yakinBildir.current(yakin); }
+
+    // Kare hızından bağımsız yumuşak takip. Odak varsa (ödül) oraya bakar.
+    if (d.odak && (d.odak.kalan -= dt) <= 0) { d.odak = null; d.kameraKes = azHareket(); }
+    const hx = d.odak?.x ?? d.x, hz = d.odak?.z ?? d.z;
+    const k = d.kameraKes ? 1 : 1 - Math.exp(-dt * 5);
+    d.kameraKes = false;
+    camera.position.x = yaklas(camera.position.x, hx + KAMERA_OFSET.x, k);
+    camera.position.y = yaklas(camera.position.y, KAMERA_OFSET.y, k);
+    camera.position.z = yaklas(camera.position.z, hz + KAMERA_OFSET.z, k);
     camera.lookAt(camera.position.x - KAMERA_OFSET.x, 1, camera.position.z - KAMERA_OFSET.z);
 
     // Güneş karakterle gezer; küçük gölge kutusu yeter.
@@ -169,6 +226,9 @@ export function Oyuncu({ api }: { api: Ref<OyuncuApi> }) {
     </>
   );
 }
+
+/** Üstel yaklaşma; hedefe çok yakınsa oturt ki kamera (ve etiketler) sonsuza dek kıpırdamasın. */
+const yaklas = (a: number, b: number, k: number) => (Math.abs(b - a) < 1e-3 ? b : a + (b - a) * k);
 
 function yumusakAci(su: number, hedef: number, dt: number) {
   let fark = hedef - su;
