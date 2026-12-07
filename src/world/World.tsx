@@ -208,6 +208,10 @@ export default function World() {
           </Suspense>
         </Canvas>
         <MekanPaneli panel={panel} onKapat={kapat} />
+        {/* Ekran okuyucuya: karakter bir kapıya varınca söyle. */}
+        <p className="gorunmez" aria-live="polite">
+          {yakin && `${mekanlar.find((m) => m.anahtar === yakin)!.ad} kapısındasın. Girmek için E'ye bas.`}
+        </p>
       </div>
     </HataSiniri>
   );

@@ -31,6 +31,7 @@ test('yalnız klavyeyle: harita → etiket → panel → okuma → kalıcı link
   await expect(page.locator('#harita').getByRole('button', { name: /^Han/ })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#etiket-okuma')).toBeFocused();
+  await expect(page.locator('[aria-live]')).toHaveText(/Han kapısındasın/);
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('dialog', { name: 'Han' })).toBeVisible();

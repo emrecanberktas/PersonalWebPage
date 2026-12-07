@@ -1,0 +1,14 @@
+# Cloudflare Pages başlıkları.
+
+# Astro'nun derlediği JS, CSS ve fontlar: adlarında içerik özeti var, hiç değişmez.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Modellerin adında özet yok: bir gün önbellekte kalır, sonra arka planda tazelenir.
+# ponytail: model değişince en geç bir gün eski görünür; anında gerekirse dosya adına sürüm ekle.
+/models/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

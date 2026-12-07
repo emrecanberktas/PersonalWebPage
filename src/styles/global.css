@@ -12,7 +12,7 @@ html {
   text-rendering: optimizeLegibility;
 }
 
-body { margin: 0; font-size: var(--boy-0); }
+body { margin: 0; font-size: var(--boy-0); overflow-wrap: break-word; /* uzun başlık ve URL taşmasın */ }
 
 h1, h2, h3 {
   font-family: var(--font-baslik);
